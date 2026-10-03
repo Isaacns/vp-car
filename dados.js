@@ -22,14 +22,14 @@ const DADOS = {
 
   // Usuários do sistema (com foto/inicial, perfil e master). No go-live: hash no backend.
   _users: [
-    { user:"inperson", pass:"inperson", nome:"INPERSON",      inicial:"iP", cor:"#4F97C4", perfil:"master", roleLabel:"Master (INPERSON)", master:true,  ultimoAcesso:"2026-07-12 09:14" },
+    { user:"suporte", pass:"Vz-Sup-2026", nome:"Suporte",      inicial:"SP", cor:"#4F97C4", perfil:"master", roleLabel:"Suporte tecnico", master:true,  ultimoAcesso:"2026-07-12 09:14" },
     { user:"victor",   pass:"vpcar",    nome:"Victor Paiva",  inicial:"VP", cor:"#2FBF87", perfil:"admin",  roleLabel:"Proprietário",       master:false, ultimoAcesso:"2026-07-12 08:02" },
     { user:"recepcao", pass:"recepcao", nome:"Recepção",      inicial:"RC", cor:"#E0A93B", perfil:"operacao",roleLabel:"Operação",          master:false, ultimoAcesso:"2026-07-11 17:40" }
   ],
 
   // Registro de acessos (log). Novos logins são adicionados na sessão; master vê tudo.
   _acessos: [
-    { data:"2026-07-12", hora:"09:14", user:"inperson", nome:"INPERSON",     acao:"login",    origem:"Web" },
+    { data:"2026-07-12", hora:"09:14", user:"suporte", nome:"Suporte",     acao:"login",    origem:"Web" },
     { data:"2026-07-12", hora:"08:02", user:"victor",   nome:"Victor Paiva", acao:"login",    origem:"Web" },
     { data:"2026-07-11", hora:"17:40", user:"recepcao", nome:"Recepção",     acao:"login",    origem:"Web" },
     { data:"2026-07-11", hora:"12:05", user:"victor",   nome:"Victor Paiva", acao:"bloqueio", origem:"Cobrança V02" },
@@ -81,7 +81,7 @@ const DADOS = {
 
   // ---- LOCATÁRIOS (motoristas de app) ----  (+ CNH/EAR — compliance)
   locatarios: [
-    { id:"L01", nome:"Anderson Souza",   cpf:"012.345.678-90", telefone:"5577991110001", app:"Uber",    cnh:"04567890123", cnhCat:"B", ear:true,  cnhVenc:"2028-03-10", veiculoId:"V01", plano:"Mensal",  valorAluguel:2100.00, inicio:"2026-05-02", statusLoc:"Ativo" },
+    { id:"L01", nome:"Anderson Souza",   cpf:"012.345.678-91", telefone:"5577991110001", app:"Uber",    cnh:"04567890123", cnhCat:"B", ear:true,  cnhVenc:"2028-03-10", veiculoId:"V01", plano:"Mensal",  valorAluguel:2100.00, inicio:"2026-05-02", statusLoc:"Ativo" },
     { id:"L02", nome:"Bruno Carvalho",   cpf:"023.456.789-01", telefone:"5577991110002", app:"99",      cnh:"05678901234", cnhCat:"B", ear:true,  cnhVenc:"2027-11-22", veiculoId:"V02", plano:"Mensal",  valorAluguel:2100.00, inicio:"2026-04-18", statusLoc:"Inadimplente" },
     { id:"L03", nome:"Carla Menezes",    cpf:"034.567.890-12", telefone:"5577991110003", app:"Uber/99", cnh:"06789012345", cnhCat:"B", ear:true,  cnhVenc:"2029-01-15", veiculoId:"V03", plano:"Semanal", valorAluguel:640.00,  inicio:"2026-06-10", statusLoc:"Ativo" },
     { id:"L04", nome:"Diego Ramos",      cpf:"045.678.901-23", telefone:"5577991110004", app:"Uber",    cnh:"07890123456", cnhCat:"B", ear:true,  cnhVenc:"2026-09-05", veiculoId:"V04", plano:"Mensal",  valorAluguel:2400.00, inicio:"2026-03-25", statusLoc:"Ativo" },

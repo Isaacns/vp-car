@@ -397,7 +397,7 @@ main{min-width:0}
     <div class="err" id="lgErr"></div>
     <button class="b" style="width:100%;height:44px;margin-top:6px" type="submit">Entrar</button>
     <div class="auth-alt">É locatário? <a onclick="showPortalLogin()">Acessar meu portal →</a></div>
-    <div class="auth-hint">Demo: <b>victor / vpcar</b> · master <b>inperson / inperson</b></div>
+    <div class="auth-hint">Demo: <b>victor / vpcar</b></div>
   </form>
 </div>
 
@@ -462,7 +462,7 @@ main{min-width:0}
   </main>
 </div>
 
-<script src="dados.js?v=3"></script>
+<script src="dados.js?v=4"></script>
 <script>
 /* ===================== Núcleo ===================== */
 let WORK=JSON.parse(JSON.stringify(DADOS));
@@ -560,6 +560,9 @@ function toggleUserDrop(e){e.stopPropagation();document.getElementById("udrop").
 /* Histórico voltado ao usuário final (linguagem de locadora). Front-only:
    o "visto" fica em localStorage; ordena por SEMVER real desc (nunca string). */
 const NOVIDADES=[
+  {v:"1.5.3",data:"2026-10-02",titulo:"Contas de acesso mais reservadas",itens:[
+    "As contas de demonstracao agora usam credenciais proprias e reservadas.",
+    "Os dados ficticios do sistema passaram por uma revisao de privacidade."]},
   {v:"1.5.2",data:"2026-09-22",titulo:"Feito para o seu celular",itens:[
     "No celular, as listas viram cartões fáceis de ler — cada carro, cobrança ou multa em um só toque.",
     "Filtros e botões numa faixa que desliza para o lado, sem quebrar linha nem apertar a tela.",
@@ -1164,7 +1167,7 @@ function setLogos(){["loginLogo","sideLogo"].forEach(id=>{const e=document.getEl
    VERSÃO DO APP — bumpar a CADA deploy. É por este número que o push compara.
    Vale para a base (VP CAR) e para toda instância gerada a partir dela.
    ============================================================================ */
-window.APP_VERSION = '1.5.2';   /* §14.2: NUNCA const/var — escopo compartilhado entre scripts clássicos */
+window.APP_VERSION = '1.5.3';   /* §14.2: NUNCA const/var — escopo compartilhado entre scripts clássicos */
 
 /* ============================================================================
    PUSH DE ATUALIZAÇÃO — padrão VIZIO §14 (_PADROES-VIZIO-INPERSON.md)
