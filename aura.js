@@ -1,10 +1,10 @@
 /* =========================================================================
-   MODO AURA — VP CAR · "CONSTELAÇÃO" (v3, sem feixes/linhas)
+   MODO AURA — VIZIO Frota · "CONSTELAÇÃO" (v3, sem feixes/linhas)
    Campo de estrelas cintilando sobre um brilho profundo que respira, com
    orbs subindo, vinheta de profundidade e grão sutil. Sem raios/linhas.
    Sempre ativa (sem botão). Respeita prefers-reduced-motion: mantém a luz,
    remove o movimento. Auto-contido: window.AURA.
-   Acento configurável: window.VZ_ACCENT (default steel VP CAR).
+   Acento configurável: window.VZ_ACCENT (default steel VIZIO Frota).
    ========================================================================= */
 (function () {
   'use strict';
@@ -68,7 +68,7 @@
     /* Fix do drawer mobile (§2 do padrão): sem isto o AURA injeta z-index:45 e o
        drawer aberto pode empatar/cair atrás do backdrop (.nav-bg z44), ficando
        inclicável. Reasserta position:fixed + z-index:500 (acima do backdrop 44,
-       abaixo de modal 50). VP CAR usa left:-262/0 (não transform), então só
+       abaixo de modal 50). VIZIO Frota usa left:-262/0 (não transform), então só
        position+z-index precisam de override. Prova: elementFromPoint(120,300) com
        o drawer aberto em 375px cai DENTRO do aside, não no #navBg. */
     '@media(max-width:880px){#app aside{position:fixed!important;z-index:500!important}}'

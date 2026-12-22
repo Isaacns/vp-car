@@ -1,5 +1,5 @@
 /* ===========================================================================
- * VP CAR by VIZIO — Módulo AGENDA / Pauta do Dia  (padrão §16 + arrastar §15)
+ * VIZIO Frota by VIZIO — Módulo AGENDA / Pauta do Dia  (padrão §16 + arrastar §15)
  * Referência de UI e mecânica: Inovar Formaturas (app-pauta.js).
  *
  * DIFERENÇAS INTENCIONAIS EM RELAÇÃO AO INOVAR (correções, não cópias):
@@ -10,7 +10,7 @@
  *  3. Vínculo opcional com veículo/locatário — a pauta fala a língua da operação.
  *
  * LIMITAÇÃO CONHECIDA (honesta): persistência em localStorage, igual ao resto
- * do sistema hoje. §16 pede backend com tenant_id + RLS — vale quando o VP CAR
+ * do sistema hoje. §16 pede backend com tenant_id + RLS — vale quando o VIZIO Frota
  * ganhar banco. Enquanto isso, a agenda fica no aparelho, não acompanha o usuário.
  * =========================================================================== */
 (function(){
@@ -115,7 +115,7 @@ function fmtDur(ms){
 }
 
 /* ---------- equipe ---------- */
-function equipe(){return ((W().usuarios)||[]).map(function(u){return u.nome;});}
+function equipe(){return ((W()._users)||[]).map(function(u){return u.nome;});}
 function respOk(x){return _resp==="__todos__"||x.resp===_resp;}
 
 /* ---------- CSS (identidade do próprio sistema: carbono + ouro) ---------- */
