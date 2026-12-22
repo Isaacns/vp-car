@@ -1,5 +1,5 @@
 /* ============================================================
-   VP CAR · by VIZIO — CRUD + Cobrança/Bloqueio/Multas + Portal
+   VIZIO Frota · by VIZIO — CRUD + Cobrança/Bloqueio/Multas + Portal
    Identidade definitiva: Preto Carbono · Champagne Gold · Titânio.
    Documentos premium com a logo oficial e acento gold.
    ============================================================ */
@@ -65,7 +65,7 @@
       {k:"obs",t:"text",lab:"Observação",full:1}]},
     usuarios:{titulo:"Usuário",arr:"_users",chave:"user",campos:[
       {k:"foto",t:"foto",lab:"Foto",full:1},
-      {k:"nome",t:"text",lab:"Nome",req:1,full:1},{k:"user",t:"text",lab:"Usuário (login)",req:1},{k:"pass",t:"password",lab:"Senha",req:1},
+      {k:"nome",t:"text",lab:"Nome",req:1,full:1},
       {k:"cor",t:"text",lab:"Cor do avatar (hex)"},
       {k:"perfil",t:"select",lab:"Perfil",op:["admin","operacao","master"]},{k:"roleLabel",t:"text",lab:"Rótulo do cargo"}]}
   };
@@ -80,7 +80,6 @@
     else if(c.t==="selref"){const o=c.ref();inp=`<select id="f_${c.k}">${c.opcional?'<option value="">—</option>':''}${o.map(x=>`<option value="${x.v}" ${val===x.v?"selected":""}>${x.l}</option>`).join("")}</select>`;}
     else if(isMoney(c))inp=`<input id="f_${c.k}" type="text" inputmode="numeric" data-mask="brl" value="${VP.numToBRLInput(val)}" ${c.req?"required":""}/>`;
     else if(isPhone(c))inp=`<input id="f_${c.k}" type="text" inputmode="tel" data-mask="phone" value="${VP.maskPhoneBR(val)}" ${c.req?"required":""}/>`;
-    else if(c.t==="password")inp=`<input id="f_${c.k}" type="password" value="${String(val).replace(/"/g,'&quot;')}" ${c.req?"required":""}/>`;
     else inp=`<input id="f_${c.k}" type="${c.t}" value="${String(val).replace(/"/g,'&quot;')}" ${c.req?"required":""}/>`;
     return`<div class="${c.full?'full':''}"><label>${c.lab}${c.req?' *':''}</label>${inp}</div>`;
   }
@@ -91,11 +90,11 @@
       img.onerror=()=>setPic(r.result);img.src=r.result;};
     r.readAsDataURL(f);}
 
-  function open(mod,id){const sc=SCHEMAS[mod];if(!sc)return;PIC={};const arr=W()[sc.arr||mod];const K=sc.chave||"id";const rec=id?arr.find(x=>String(x[K])===String(id)):{};
+  function open(mod,id){if(mod==="usuarios"){toast("Perfis da demonstração são somente leitura. Contas reais exigem backend.");return;}const sc=SCHEMAS[mod];if(!sc)return;PIC={};const arr=W()[sc.arr||mod];const K=sc.chave||"id";const rec=id?arr.find(x=>String(x[K])===String(id)):{};
     const fields=sc.campos.map(c=>fieldHtml(c,(rec&&rec[c.k]!=null?rec[c.k]:""))).join("");
     modal(`<h3>${id?'Editar':'Novo'} ${sc.titulo}</h3><div class="form-grid">${fields}</div>
       <div class="modal-actions"><button class="b-ghost" onclick="CRUD.close()">Cancelar</button><button class="b" onclick="CRUD.save('${mod}','${id||''}')">Salvar</button></div>`);}
-  function save(mod,id){const sc=SCHEMAS[mod];const rec={};
+  function save(mod,id){if(mod==="usuarios"){toast("Perfis da demonstração são somente leitura.");return;}const sc=SCHEMAS[mod];const rec={};
     for(const c of sc.campos){
       if(c.t==="foto"){if(PIC[c.k]!==undefined)rec[c.k]=PIC[c.k];continue;}
       let val=document.getElementById("f_"+c.k).value;
@@ -113,7 +112,7 @@
     else{if(sc.arr!=="_users")rec.id=uid(mod[0].toUpperCase());else{rec.inicial=VP.initials(rec.nome);}arr.push(rec);persist(mod,"create",rec);toast(sc.titulo+" criado.");}
     if(rec.foto&&VP.saveMediaFor){const savedId=rec.id||id;if(sc.arr==="_users")VP.saveMediaFor("users",rec.user,rec.foto);else if(mod==="locatarios")VP.saveMediaFor("locatarios",savedId,rec.foto);}
     if(mod==="cobrancas")sinc(rec);PIC={};close();VP.refresh();}
-  function remove(mod,id){if(!confirm("Excluir este registro?"))return;const sc=SCHEMAS[mod];const arr=W()[sc.arr||mod];
+  function remove(mod,id){if(mod==="usuarios"){toast("Perfis da demonstração são somente leitura.");return;}if(!confirm("Excluir este registro?"))return;const sc=SCHEMAS[mod];const arr=W()[sc.arr||mod];
     const K=sc.chave||"id";
     if(sc.arr==="_users"){
       if(VP.session&&VP.session.user===id){toast("Voce nao pode excluir o proprio usuario.");return;}
@@ -124,31 +123,25 @@
   function sinc(rec){const v=byId(W().veiculos,rec.veiculoId);if(rec.bloqueio==="Bloqueado")v.statusVeic="Bloqueado";
     const l=byId(W().locatarios,rec.locatarioId);if(l.id)l.statusLoc=rec.statusPag==="Atrasado"?"Inadimplente":(rec.statusPag==="Pago"?"Ativo":l.statusLoc);}
 
-  /* ---- Perfil / Senha ---- */
+  /* ---- Perfil ---- */
   function meuPerfil(){document.getElementById("udrop").classList.add("hidden");PIC={};
     const u=VP.session;const cur=u.foto?`<img src="${u.foto}" class="photo-prev" id="prev_foto"/>`:`<div class="photo-prev" id="prev_foto" style="display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.7rem">sem foto</div>`;
-    modal(`<h3>Meu perfil</h3><div style="margin-bottom:8px;color:var(--mut);font-size:.85rem">${u.nome} · @${u.user}</div>
+    modal(`<h3>Meu perfil</h3><div style="margin-bottom:8px;color:var(--mut);font-size:.85rem">${u.nome} · perfil de demonstração</div>
       <label>Foto do perfil</label><div class="photo-pick">${cur}<input type="file" accept="image/*" onchange="CRUD._pickFoto(event,'foto')" style="flex:1"/></div>
       <div class="modal-actions"><button class="b-ghost" onclick="CRUD.close()">Cancelar</button><button class="b" onclick="CRUD._salvarFoto()">Salvar</button></div>`);}
   function _salvarFoto(){const u=VP.session;if(PIC.foto!==undefined){u.foto=PIC.foto;const r=W()._users.find(x=>x.user===u.user);if(r)r.foto=PIC.foto;
       if(VP.saveMediaFor)VP.saveMediaFor("users",u.user,PIC.foto);VP.refreshUserChip&&VP.refreshUserChip();toast("Foto atualizada.");}PIC={};close();}
   function trocarSenha(){document.getElementById("udrop").classList.add("hidden");
-    modal(`<h3>Trocar senha</h3><div class="form-grid">
-      <div class="full"><label>Senha atual</label><input id="pw_cur" type="password"/></div>
-      <div><label>Nova senha</label><input id="pw_new" type="password"/></div>
-      <div><label>Confirmar</label><input id="pw_conf" type="password"/></div></div>
-      <div class="modal-actions"><button class="b-ghost" onclick="CRUD.close()">Cancelar</button><button class="b" onclick="CRUD._salvarSenha()">Salvar</button></div>`);}
-  function _salvarSenha(){const u=VP.session,cur=document.getElementById("pw_cur").value,nw=document.getElementById("pw_new").value,cf=document.getElementById("pw_conf").value;
-    if(cur!==u.pass){toast("Senha atual incorreta.");return;}if(nw.length<4){toast("Nova senha muito curta.");return;}if(nw!==cf){toast("Confirmação não confere.");return;}
-    u.pass=nw;const r=W()._users.find(x=>x.user===u.user);if(r)r.pass=nw;toast("Senha alterada.");close();}
+    modal(`<h3>Sem senha na demonstração</h3>
+      <p style="color:var(--mut);font-size:.88rem;line-height:1.55">Esta é uma demonstração com perfis genéricos
+      e dados fictícios: não há conta, senha nem autenticação real para trocar.
+      Acesso de verdade só com backend (login, recuperação e revogação no servidor).</p>
+      <div class="modal-actions"><button class="b" onclick="CRUD.close()">Entendi</button></div>`);}
+  function _salvarSenha(){toast("Demonstração sem senha: nada para salvar.");close();}
 
-  /* ---- Portal: link exclusivo ---- */
-  function copiarLink(locId){const l=byId(W().locatarios,locId);const url=VP.portalUrl(l);
-    if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast("Link copiado: "+url)).catch(()=>prompt("Copie o link:",url));
-    else prompt("Copie o link:",url);}
-  function enviarLink(locId){const l=byId(W().locatarios,locId);const url=VP.portalUrl(l);
-    const msg=`Olá ${l.nome.split(" ")[0]}! Este é o seu acesso exclusivo ao Portal VP CAR — acompanhe seu contrato, vencimentos e multas por aqui:\n${url}\n\nAcesso: use seu login (demo: usuário/senha 1234). VP CAR · Mobilidade Inteligente.`;
-    window.open(VP.waLink(l.telefone,msg),"_blank","noopener");toast("Link enviado por WhatsApp.");}
+  /* ---- Portal: sem link público na demonstração ---- */
+  function copiarLink(locId){toast("Link público de portal desativado na demonstração. Use Portal do Locatário → Ver como.");}
+  function enviarLink(locId){toast("Envio de link desativado na demonstração: não há acesso real do locatário.");}
 
   /* ---- Motor de cobrança/bloqueio ---- */
   function marcarPago(id){const c=W().cobrancas.find(x=>x.id===id);if(!c)return;c.statusPag="Pago";c.dataPagamento="2026-07-12";if(c.formaPag==="—")c.formaPag="PIX";
@@ -160,7 +153,7 @@
     toast(estavaBloqueado?"✓ Pagamento confirmado. Use 🛰️ Liberar para registrar a liberação.":"✓ Pagamento confirmado.");
     VP.refresh();}
   function avisar(id){const c=W().cobrancas.find(x=>x.id===id);if(!c)return;c.bloqueio="Agendado";const l=byId(W().locatarios,c.locatarioId);
-    const msg=`⚠️ VP CAR — Aviso de bloqueio. Olá ${(l.nome||"").split(" ")[0]}, o aluguel do ${vNome(c.veiculoId)} (${c.competencia}) vence ${fmtDate(c.vencimento)}: ${fmtBRL(c.valor)}. Sem a confirmação do pagamento, o veículo será BLOQUEADO via satélite em 24h. 🚗`;
+    const msg=`⚠️ Locadora Demo — Aviso de bloqueio. Olá ${(l.nome||"").split(" ")[0]}, o aluguel do ${vNome(c.veiculoId)} (${c.competencia}) vence ${fmtDate(c.vencimento)}: ${fmtBRL(c.valor)}. Sem a confirmação do pagamento, o veículo será BLOQUEADO via satélite em 24h. 🚗`;
     window.open(VP.waLink(l.telefone,msg),"_blank","noopener");toast("Aviso de 24h registrado.");VP.refresh();}
   /* Bloqueio: o sistema DECIDE, AVISA e REGISTRA; o corte é executado no painel do
      rastreador enquanto a API não estiver integrada (_cfg.rastreadorApi). Sem simulação. */
@@ -169,8 +162,8 @@
     const cfg=W()._cfg||{},painel=cfg.rastreadorPainel||"",rNome=cfg.rastreadorNome||"painel do rastreador";
     const bloqueado=c.bloqueio==="Bloqueado";
     const msg=bloqueado
-      ? `✅ VP CAR — Pagamento confirmado. Seu veículo ${vNome(c.veiculoId)} está liberado. Bom trabalho! 🚗`
-      : `🔒 VP CAR — O aluguel do ${vNome(c.veiculoId)} (${c.competencia}, ${fmtBRL(c.valor)}) está em atraso. Conforme contrato, o veículo será bloqueado. Regularize via PIX para liberação imediata.`;
+      ? `✅ Locadora Demo — Pagamento confirmado. Seu veículo ${vNome(c.veiculoId)} está liberado. Bom trabalho! 🚗`
+      : `🔒 Locadora Demo — O aluguel do ${vNome(c.veiculoId)} (${c.competencia}, ${fmtBRL(c.valor)}) está em atraso. Conforme contrato, o veículo será bloqueado. Regularize via PIX para liberação imediata.`;
     modal(`<h3>${bloqueado?'Liberar':'Bloquear'} veículo · ${v.placa}</h3>
       <div style="color:var(--mut);font-size:.84rem;margin-bottom:10px">${l.nome||'—'} · ${vNome(c.veiculoId)} · rastreador <b>${v.rastreador||'—'}</b></div>
       <div class="det">
@@ -209,7 +202,7 @@
     persist("cobrancas","update",c);close();VP.refresh();}
   function repassarMulta(id){const m=(W().multas||[]).find(x=>x.id===id);if(!m)return;m.status="Repassada";persist("multas","update",m);toast("Multa repassada ao locatário.");VP.refresh();}
   function reportarForm(locId){const l=byId(W().locatarios,locId);
-    modal(`<h3>Reportar algo à VP CAR</h3>
+    modal(`<h3>Reportar algo à locadora (demo)</h3>
       <div style="color:var(--mut);font-size:.85rem;margin-bottom:12px">${l.nome} · ${vNome(l.veiculoId)}</div>
       <div class="form-grid">
         <div><label>Data do ocorrido</label><input id="rp_data" type="date" value="2026-07-12"/></div>
@@ -224,7 +217,7 @@
     modal(`<div style="text-align:center;padding:16px 6px">
       <div style="font-size:2.8rem;margin-bottom:6px">✅</div>
       <h3 style="margin-bottom:8px">Report enviado!</h3>
-      <p style="color:var(--sec);font-size:.92rem;max-width:360px;margin:0 auto 4px">Recebemos, ${l.nome.split(" ")[0]}. A equipe da VP CAR foi notificada e vai te retornar em breve pelo WhatsApp. Você acompanha o andamento aqui no seu portal.</p>
+      <p style="color:var(--sec);font-size:.92rem;max-width:360px;margin:0 auto 4px">Recebemos, ${l.nome.split(" ")[0]}. A equipe da locadora (demo) foi notificada e vai te retornar em breve pelo WhatsApp. Você acompanha o andamento aqui no seu portal.</p>
       <div class="modal-actions" style="justify-content:center"><button class="b" onclick="CRUD.close()">Voltar ao meu portal</button></div></div>`);
     VP.refresh();}
   function assumirMulta(id){const m=(W().multas||[]).find(x=>x.id===id);if(!m)return;m.ciente=true;m.cienteData="2026-07-12";const l=byId(W().locatarios,m.locatarioId);
@@ -251,9 +244,9 @@
   function _lightbox(id,i){const vs=W().vistorias.find(x=>x.id===id);if(!vs)return;const src=vs.fotosArr[i];
     const lb=document.createElement("div");lb.className="lightbox";lb.innerHTML=`<img src="${src}"/>`;lb.onclick=()=>lb.remove();document.body.appendChild(lb);}
 
-  /* ---- Documentos premium (identidade VP CAR) ---- */
+  /* ---- Documentos premium (identidade Locadora Demo) ---- */
   function printDoc(titulo,corpo,opt){opt=opt||{};const w=window.open("","_blank");
-    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${titulo} · VP CAR</title>
+    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${titulo} · Locadora Demo</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>@page{margin:0}
       *{box-sizing:border-box}
@@ -281,12 +274,12 @@
       .ft{position:fixed;bottom:10mm;left:18mm;right:18mm;display:flex;justify-content:space-between;font-size:9px;color:#B7B6B0;border-top:1px solid #ECEAE3;padding-top:7px}
       .wm{position:fixed;bottom:34%;left:50%;transform:translateX(-50%) rotate(-20deg);font-size:120px;font-weight:700;color:#C7A96B;opacity:.05;letter-spacing:.1em;pointer-events:none}
     </style></head><body><div class="page">
-    <div class="hd"><img src="vpcar-preta.png" alt="VP CAR" onerror="this.style.display='none'"/>
-      <div class="rt">MOBILIDADE INTELIGENTE<br>WhatsApp (77) 98113-2845 · vpcar</div></div>
-    <div class="acc"></div>
-    ${opt.wm?'<div class="wm">VP CAR</div>':''}
+    <div class="hd"><img src="vpcar-preta.png" alt="Locadora Demo" onerror="this.style.display='none'"/>
+      <div class="rt">MOBILIDADE INTELIGENTE<br>Demonstração — dados fictícios · vpcar</div></div>
+    <div class="acc"></div><div style="border:1px solid #C7A96B;background:#FBF6EA;color:#7A5E22;padding:8px 12px;font-size:11px;font-weight:700;text-align:center;margin-bottom:14px">DOCUMENTO DE DEMONSTRAÇÃO — DADOS FICTÍCIOS, SEM VALIDADE CONTRATUAL</div>
+    ${opt.wm?'<div class="wm">Locadora Demo</div>':''}
     <div class="doc-t">${opt.tag||"Documento"}</div>${corpo}
-    <div class="ft"><span>VP CAR · Mobilidade Inteligente</span><span>Sistema by VIZIO — um produto INPERSON · ${fmtDate("2026-07-12")}</span></div>
+    <div class="ft"><span>Locadora Demo · Mobilidade Inteligente</span><span>Sistema by VIZIO — um produto INPERSON · ${fmtDate("2026-07-12")}</span></div>
     </div></body></html>`);w.document.close();setTimeout(()=>w.print(),600);}
 
   function contrato(id){const k=W().contratos.find(x=>x.id===id);if(!k)return;const l=byId(W().locatarios,k.locatarioId),v=byId(W().veiculos,k.veiculoId);
@@ -294,7 +287,7 @@
       <h1>Contrato de Locação de Veículo</h1>
       <div class="meta">Contrato nº ${k.id} · Plano ${k.plano} · Vigência ${fmtDate(k.inicio)} a ${fmtDate(k.fim)}</div>
       <table class="parts">
-        <tr><td class="k">Locadora</td><td>VP CAR — Mobilidade Inteligente · Locação de Veículos · WhatsApp (77) 98113-2845</td></tr>
+        <tr><td class="k">Locadora</td><td>Locadora Demo — Mobilidade Inteligente · Locação de Veículos · Demonstração — dados fictícios</td></tr>
         <tr><td class="k">Locatário(a)</td><td>${l.nome||'—'} · CPF ${l.cpf||'—'} · CNH ${l.cnh||'—'} (${l.cnhCat||'—'}${l.ear?', EAR':''}) · Tel ${l.telefone||'—'}</td></tr>
         <tr><td class="k">Veículo</td><td>${v.modelo||'—'} · Placa ${v.placa||'—'} · Ano ${v.ano||'—'} · Cor ${v.cor||'—'} · Rastreador ${v.rastreador||'—'}</td></tr>
         <tr><td class="k">Valores</td><td>Aluguel <b>${fmtBRL(k.valor)}</b> (${k.plano.toLowerCase()}) · Caução <b>${fmtBRL(k.caucao||0)}</b> (${k.caucaoStatus||'—'})</td></tr>
@@ -305,7 +298,7 @@
       <p class="cl"><span class="num">4.</span> <b>Multas e infrações.</b> Multas de trânsito no período de posse são de responsabilidade do LOCATÁRIO, incluindo pontuação na CNH e indicação do condutor junto ao órgão competente.</p>
       <p class="cl"><span class="num">5.</span> <b>Conservação.</b> O veículo é entregue mediante vistoria fotografada, devendo ser devolvido nas mesmas condições, ressalvado o desgaste natural de uso.</p>
       <p class="cl"><span class="num">6.</span> <b>Rescisão.</b> O descumprimento de qualquer cláusula, em especial a inadimplência, autoriza a rescisão imediata e a retomada do veículo.</p>
-      <div class="sign"><div>${k.assinatura?`<img src="${k.assinatura.img}" style="max-height:46px;display:block;margin:-42px auto 4px"/><b>${l.nome}</b><br><span style="color:#8F8F96">assinado eletronicamente em ${fmtDate(k.assinatura.data)}</span>`:(l.nome||'Locatário(a)')+'<br><span style="color:#8F8F96">Locatário(a)</span>'}</div><div>VP CAR<br><span style="color:#8F8F96">Locadora</span></div></div>`,
+      <div class="sign"><div>${k.assinatura?`<img src="${k.assinatura.img}" style="max-height:46px;display:block;margin:-42px auto 4px"/><b>${l.nome}</b><br><span style="color:#8F8F96">assinado eletronicamente em ${fmtDate(k.assinatura.data)}</span>`:(l.nome||'Locatário(a)')+'<br><span style="color:#8F8F96">Locatário(a)</span>'}</div><div>Locadora Demo<br><span style="color:#8F8F96">Locadora</span></div></div>`,
       {tag:"Contrato",wm:true});}
 
   function laudo(id){const vs=W().vistorias.find(x=>x.id===id);if(!vs)return;const v=byId(W().veiculos,vs.veiculoId);
@@ -383,7 +376,7 @@
 
   function modal(html,wide){close();const bg=document.createElement("div");bg.className="modal-bg";bg.id="modalBg";
     bg.innerHTML=`<div class="modal${wide?' wide':''}" role="dialog" aria-modal="true">${html}</div>`;bg.onclick=e=>{if(e.target===bg)close();};document.body.appendChild(bg);
-    if(VP.installPwToggles)VP.installPwToggles(bg);
+    
     /* Acessibilidade (§6): foca o 1º campo ao abrir; se não houver campo, foca a caixa (Esc fecha via handler global) */
     setTimeout(function(){var f=bg.querySelector("input:not([type=hidden]),select,textarea");
       if(f){try{f.focus();}catch(_){}}else{var box=bg.querySelector(".modal");if(box){box.setAttribute("tabindex","-1");try{box.focus();}catch(_){}}}},60);}
@@ -398,7 +391,7 @@
       +detRow("Órgão / Local",(m.orgao||"—")+" · "+(m.local||"—"))+detRow("Data",fmtDate(m.data))+detRow("Vencimento",fmtDate(m.vencimento))
       +detRow("Valor",`<b>${fmtBRL(m.valor)}</b>`)+detRow("Pontos",m.pontos)+detRow("Gravidade",m.gravidade)
       +detRow("Status",`<span class="tag ${st}">${m.status}</span>`)+detRow("Ciência do locatário",m.ciente?`✅ em ${fmtDate(m.cienteData)}`:"pendente");
-    const acts=(l&&l.telefone?waBtn(l.telefone,`Olá ${(l.nome||"").split(" ")[0]}, VP CAR. Sobre a multa ${m.infracao} (${fmtBRL(m.valor)})...`,"WhatsApp"):"")+`<button class="b-ghost" onclick="CRUD.open('multas','${m.id}')">Editar</button>`;
+    const acts=(l&&l.telefone?waBtn(l.telefone,`Olá ${(l.nome||"").split(" ")[0]}, Locadora Demo. Sobre a multa ${m.infracao} (${fmtBRL(m.valor)})...`,"WhatsApp"):"")+`<button class="b-ghost" onclick="CRUD.open('multas','${m.id}')">Editar</button>`;
     detalhe(`Multa · ${m.infracao}`,body,acts);}
   function verVistoria(id){const vs=W().vistorias.find(x=>x.id===id);if(!vs)return;vs.fotosArr=vs.fotosArr||[];
     const thumbs=(vs.fotosArr||[]).slice(0,12).map((s,i)=>`<img src="${s}" class="thumb" onclick="CRUD._lightbox('${vs.id}',${i})"/>`).join("")||'<div class="empty" style="grid-column:1/-1">Sem fotos anexadas.</div>';

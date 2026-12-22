@@ -1,50 +1,58 @@
-# Publicar VP CAR → vpcar.viziostudio.com.br
+# Publicar VIZIO Frota (demo) → vpcar.viziostudio.com.br
 
-Esta pasta já está pronta para publicar (inclui `CNAME` com o subdomínio e `.nojekyll`).
-O push precisa sair da **sua máquina** (o login do GitHub já funciona aí; no ambiente do
-Claude não há credencial). São 3 minutos.
+Guia de publicação da **demonstração** VIZIO Frota no GitHub Pages.
+Nada aqui autoriza publicar sem aprovação expressa do Isaac, com o diff
+revisado e o checklist de rollback pronto.
 
-## 1. Criar o repositório e subir (no PowerShell/terminal)
-```powershell
-cd "C:\Users\isaac\Claude\Projects\VIZIO\Clientes\VP CAR\05_Deploy\vpcar-site"
-git init -b main
-git add .
-git commit -m "VP CAR — sistema + landing (vpcar.viziostudio.com.br)"
-# com GitHub CLI (recomendado):
-gh repo create vp-car --public --source=. --remote=origin --push
-# --- OU, sem o gh: crie o repo "vp-car" em github.com e depois:
-# git remote add origin https://github.com/Isaacns/vp-car.git
-# git push -u origin main
-```
+> **Ambiente de demonstração — dados fictícios.**
+> Não há usuário, senha nem autenticação real. Não publique dados reais
+> (CPF, CNH, telefone, placa, contrato ou cobrança de cliente) neste site.
+> O histórico Git antigo contém credenciais já publicadas: trate-as como
+> comprometidas, troque onde tiverem sido reutilizadas e nunca compartilhe
+> patch/diff que mostre essas linhas removidas.
 
-## 2. Ligar o GitHub Pages
-GitHub → repositório **vp-car** → **Settings → Pages**:
-- **Source:** Deploy from a branch → **main** / **/(root)** → Save.
-- O arquivo `CNAME` já preenche o **Custom domain** = `vpcar.viziostudio.com.br`.
-- Marque **Enforce HTTPS** depois que o DNS propagar.
+## Estado esperado após a Fase 0
 
-## 3. Apontar o DNS no Registro.br
-No painel do domínio **viziostudio.com.br** → **Editar Zona / DNS** → adicionar:
+- Entrada por perfis genéricos de demonstração, sem senha.
+- Portal do locatário só como pré-visualização interna
+  (**Portal do Locatário → Ver como**); `?p=` / `?portal=` não abrem portal.
+- Pasta `validar/` inexistente no repositório e no site (deve responder 404).
+- App e landing demonstrativa com `noindex,nofollow` até a fase de produto definir marca, domínio e captação.
+- Nomes, documentos, telefones e placas fictícios ou mascarados.
 
-| Tipo | Nome | Valor |
-|---|---|---|
-| CNAME | `vpcar` | `isaacns.github.io.` |
+## Publicação (somente após aprovação)
 
-Salve. A propagação leva de minutos a algumas horas.
+1. Revisar o diff local completo (sem anexar patch com segredos antigos).
+2. Confirmar testes locais: sintaxe JS, entrada demo sem senha, portal
+   fechado por URL, ausência de `validar/` e de credenciais no código atual.
+3. Fazer commit na branch aprovada e push para `main` (GitHub Pages publica
+   da branch `main`, raiz `/`, com `CNAME` = `vpcar.viziostudio.com.br` e
+   **Enforce HTTPS** ligado).
+4. Aguardar o deploy e verificar no ar:
+   - `/` abre a tela “Ambiente de demonstração — dados fictícios”;
+   - entrar na demonstração funciona sem senha;
+   - `/?p=qualquer` e `/?portal=qualquer` **não** abrem portal;
+   - `/validar/` responde 404;
+   - `/landing.html` abre a página demonstrativa genérica, sem contato comercial;
+   - nenhum texto anuncia usuário/senha.
+5. Avisar quem usa a demo: links antigos de portal e acessos antigos
+   deixaram de funcionar de propósito.
 
-## 4. Links finais
-- Sistema: **https://vpcar.viziostudio.com.br/**
+## Rollback
+
+- Reverter o commit da Fase 0 (`git revert <commit>`) e fazer push, ou
+  republicar o commit anterior aprovado.
+- Atenção: rollback **reexpõe** credenciais e a pasta `validar/` se voltar
+  à versão anterior. Só faça rollback para corrigir quebra grave e por
+  tempo mínimo, com nova publicação da correção em seguida.
+- Rollback não desfaz exposição histórica: senhas já publicadas continuam
+  comprometidas e devem ser trocadas onde foram reutilizadas.
+
+## Links
+
+- Demonstração: **https://vpcar.viziostudio.com.br/**
 - Landing: **https://vpcar.viziostudio.com.br/landing.html**
 
-## Acesso ao sistema
-- Proprietário: **victor / vpcar**
-- Master (INPERSON): **inperson / inperson**
-- Operação: **recepcao / recepcao**
-- Portal do locatário (demo): **anderson / 1234** — ou pelo link exclusivo gerado no módulo "Portal do Locatário".
-
-> Observação: para dados reais (cobranças, CPF, CNH), o ideal é repositório **privado**
-> (GitHub Pro) + backend/auth de produção antes de operar — ver `GO-LIVE-VP-CAR.md`.
-
----
-Assim que você rodar o passo 1 (push), me avise: eu abro o navegador e faço os passos 2 e 3
-(Pages + DNS no Registro.br) para você, já que são telas web.
+> Legado a resolver na fase de produto: nome do repositório, domínio, arquivos de logo/ícones
+> e textos de marca ainda carregam a identidade anterior. Esta Fase 0 neutralizou textos,
+> contatos e claims, sem fazer rebrand completo.

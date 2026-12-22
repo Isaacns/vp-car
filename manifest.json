@@ -1,7 +1,7 @@
 {
-  "name": "VP CAR · Gestão de Frota",
-  "short_name": "VP CAR",
-  "description": "Gestão de frota e locação de veículos — VP CAR. Mobilidade Inteligente.",
+  "name": "VIZIO Frota · Demonstração — Gestão de Frota",
+  "short_name": "VIZIO Frota",
+  "description": "Ambiente de demonstração VIZIO Frota — dados fictícios, sem autenticação real.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0B0B0D",
